@@ -1,0 +1,169 @@
+v<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Happy Birthday —panda🐼</title>
+  <style>
+    :root{
+      --bg:#0f1724; --card:#0b1220; --accent:#ff7aa2; --muted:#97a0b5;
+      --glass: rgba(255,255,255,0.04);
+      --radius:20px;
+      font-family: Inter, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%;margin:0}
+    body{
+      background: radial-gradient(1200px 500px at 10% 20%, rgba(255,122,162,0.07), transparent),
+                  radial-gradient(900px 400px at 90% 80%, rgba(96,165,250,0.04), transparent),
+                  var(--bg);
+      color:#e6eef8; display:flex; align-items:center; justify-content:center; padding:24px;
+    }
+    .card{
+      width:100%; max-width:860px; background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+      border-radius:var(--radius); padding:28px; box-shadow: 0 10px 30px rgba(2,6,23,0.6); border:1px solid rgba(255,255,255,0.03);
+      backdrop-filter: blur(6px);
+    }
+    .header{display:flex; gap:20px; align-items:center}
+    .badge{width:84px; height:84px; border-radius:18px; background:linear-gradient(135deg,var(--accent), #6ea9ff); display:flex; align-items:center; justify-content:center; font-weight:700; font-size:22px; color:#081024; box-shadow: 0 6px 20px rgba(133,84,120,0.15)}
+    .title{flex:1}
+    h1{margin:0; font-size:28px; letter-spacing:-0.5px}
+    p.lead{margin:6px 0 0; color:var(--muted)}
+
+    .countdown{
+      display:flex; gap:14px; margin-top:26px; flex-wrap:wrap; align-items:center; justify-content:center
+    }
+    .unit{background:var(--glass); padding:16px 18px; border-radius:14px; min-width:110px; text-align:center; border:1px solid rgba(255,255,255,0.02)}
+    .value{font-size:34px; font-weight:700}
+    .label{margin-top:6px; font-size:13px; color:var(--muted)}
+
+    .message{margin-top:22px; padding:16px; border-radius:12px; background:linear-gradient(180deg, rgba(255,255,255,0.01), transparent); border:1px dashed rgba(255,255,255,0.03); color:var(--muted)}
+
+    .controls{display:flex; gap:12px; margin-top:20px; flex-wrap:wrap}
+    .btn{background:linear-gradient(90deg,var(--accent), #6ea9ff); color:#081024; padding:10px 14px; border-radius:12px; font-weight:700; border:none; cursor:pointer}
+    .ghost{background:transparent; border:1px solid rgba(255,255,255,0.06); padding:10px 14px; border-radius:12px; color:var(--muted); cursor:pointer}
+
+    footer{margin-top:18px; font-size:13px; color:var(--muted); text-align:center}
+
+    @media (max-width:520px){
+      .value{font-size:26px}
+      .unit{min-width:86px; padding:12px}
+      h1{font-size:20px}
+    }
+  </style>
+</head>
+<body>
+  <div class="card" id="card">
+    <div class="header">
+      <div class="badge">🎂</div>
+      <div class="title">
+        <h1 id="heading">Happy Birthday handi, <span id="name">Panda🐼</span>!</h1>
+        <p class="lead" id="sub">A special countdown to celebrate your Birthday 🎉</p>
+      </div>
+    </div>
+
+    <div class="countdown" aria-live="polite">
+      <div class="unit"><div class="value" id="days">0</div><div class="label">Days</div></div>
+      <div class="unit"><div class="value" id="hours">0</div><div class="label">Hours</div></div>
+      <div class="unit"><div class="value" id="minutes">0</div><div class="label">Minutes</div></div>
+      <div class="unit"><div class="value" id="seconds">0</div><div class="label">Seconds</div></div>
+    </div>
+
+    <div class="message" id="message">
+      <strong>Tip:</strong> 
+
+    <div class="controls">
+      <button class="btn" id="downloadBtn">Download HTML</button>
+      <button class="ghost" id="copyBtn">Copy plain text wish</button>
+      <button class="ghost" id="screenshotHint">How to share</button>
+    </div>
+
+    <footer>Countdown set to <span id="targetText"></span></footer>
+  </div>
+
+<script>
+  // --- CUSTOMIZE THESE ---
+  const PERSON = 'Pand🐼';           // name to show
+  const TARGET_MONTH = 11;         // November = 11
+  const TARGET_DAY = 11;           // 11th
+  const TIMEZONE_OFFSET = 0;       // leave 0 to use user's local time
+  // ------------------------
+
+  document.getElementById('name').textContent = PERSON;
+  const targetTextEl = document.getElementById('targetText');
+
+  function nextBirthday() {
+    const now = new Date();
+    let year = now.getFullYear();
+    const candidate = new Date(year, TARGET_MONTH - 1, TARGET_DAY, 0, 0, 0, 0);
+    if (candidate.getTime() <= now.getTime()) year += 1;
+    return new Date(year, TARGET_MONTH - 1, TARGET_DAY, 0, 0, 0, 0);
+  }
+
+  let target = nextBirthday();
+  targetTextEl.textContent = target.toDateString();
+
+  function updateCountdown() {
+    const now = new Date();
+    let diff = target.getTime() - now.getTime();
+    if (diff <= 0) {
+      document.getElementById('days').textContent = '0';
+      document.getElementById('hours').textContent = '0';
+      document.getElementById('minutes').textContent = '0';
+      document.getElementById('seconds').textContent = '0';
+      document.getElementById('message').innerHTML = '<strong>It\'s time!</strong> Wish ' + PERSON + ' a very happy birthday! 🎉';
+      clearInterval(timer);
+      return;
+    }
+    const sec = Math.floor(diff / 1000);
+    const days = Math.floor(sec / (24*3600));
+    const hours = Math.floor((sec % (24*3600)) / 3600);
+    const minutes = Math.floor((sec % 3600) / 60);
+    const seconds = sec % 60;
+    document.getElementById('days').textContent = days;
+    document.getElementById('hours').textContent = hours.toString().padStart(2,'0');
+    document.getElementById('minutes').textContent = minutes.toString().padStart(2,'0');
+    document.getElementById('seconds').textContent = seconds.toString().padStart(2,'0');
+  }
+
+  updateCountdown();
+  const timer = setInterval(updateCountdown, 1000);
+
+  // Download HTML file of the page so user can share the .html file
+  document.getElementById('downloadBtn').addEventListener('click', () => {
+    const html = '<!doctype html>\n' + document.documentElement.outerHTML;
+    const blob = new Blob([html], { type: 'text/html' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `happy-birthday-${PERSON.toLowerCase()}.html`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+  });
+
+  // Copy plain text wish to clipboard
+  document.getElementById('copyBtn').addEventListener('click', async () => {
+    const text = `Happy Birthday ${PERSON}! 🎉\nWishing you a day full of love, laughter and cake. — From your sibling`;
+    try{
+      await navigator.clipboard.writeText(text);
+      alert('Wish copied to clipboard — paste it in WhatsApp!');
+    }catch(e){
+      prompt('Copy this message and paste in WhatsApp:', text);
+    }
+  });
+
+  // Show share instructions
+  document.getElementById('screenshotHint').addEventListener('click', () => {
+    alert('How to share:\n\n1) Save the HTML (Download HTML). On your phone, open WhatsApp > Chat > Attach > Document and send the .html file.\n\n2) Or open this page in your phone browser, take a screenshot, and send the image in WhatsApp.\n\n3) To share a live page, upload the .html to a hosting service (GitHub Pages, Netlify) and share the link.');
+  });
+
+  // Accessibility: allow editing name quickly by clicking heading
+  document.getElementById('heading').addEventListener('click', () => {
+    const newName = prompt('Change the name shown on the card:', PERSON);
+    if (newName) {
+      document.getElementById('name').textContent = newName;
+    }
+  });
+</script>
+</body>
+</html
